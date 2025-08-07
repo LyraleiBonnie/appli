@@ -1,0 +1,71 @@
+import React, { useState } from "react";
+
+// Exemple : à connecter avec les tickets réels du module Tickets
+const EXEMPLES_TICKETS = [];
+
+function sommeTicketsDuMois(tickets, moisAnnee) {
+  // moisAnnee : "2025-08"
+  return tickets.filter(t => t.date.startsWith(moisAnnee)).reduce(
+    (acc, t) => acc + t.produits.reduce((s, p) => s + p.prix * p.quantite, 0), 0
+  );
+}
+
+export default function Historique() {
+  const [tickets, setTickets] = useState(EXEMPLES_TICKETS);
+  const [ticketDetail, setTicketDetail] = useState(null);
+
+  // Mois en cours
+  const now = new Date();
+  const mois = (now.getMonth() + 1).toString().padStart(2, "0");
+  const moisAnnee = `${now.getFullYear()}-${mois}`;
+  const bilanMois = sommeTicketsDuMois(tickets, moisAnnee);
+
+  function getTotal(t) {
+    return t.produits.reduce((acc, p) => acc + p.prix * p.quantite, 0);
+  }
+
+  if (ticketDetail) {
+    return (
+      <div className="flex flex-col items-center w-full max-w-md">
+        <h2 className="text-lg font-bold mb-3">Détail de la course</h2>
+        <div className="mb-2">Magasin : <b>{ticketDetail.magasin}</b></div>
+        <div className="mb-2">Date : <b>{ticketDetail.date}</b></div>
+        <div className="mb-2">Total : <b>{getTotal(ticketDetail).toFixed(2)} €</b></div>
+        <div className="w-full mb-3 border-t pt-2">
+          {ticketDetail.produits.map((p, i) => (
+            <div key={i} className="flex items-center gap-2 py-1 text-sm">
+              <span className="font-semibold">{p.nom}</span>
+              <span>x{p.quantite}</span>
+              <span className="ml-auto">{(p.prix * p.quantite).toFixed(2)} €</span>
+            </div>
+          ))}
+        </div>
+        <button className="border rounded px-3 py-1 mt-2" onClick={() => setTicketDetail(null)}>Retour</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center w-full max-w-md">
+      <h2 className="text-lg font-bold mb-4">Historique des courses</h2>
+      <div className="mb-2">
+        💸 <b>Bilan {now.toLocaleString('fr-FR', { month: 'long', year: 'numeric' })} : {bilanMois.toFixed(2)} €</b>
+      </div>
+      <div className="mb-4">
+        <div className="font-semibold mb-1">Dernières courses :</div>
+        {tickets.slice(0,3).map(t => (
+          <div key={t.id} className="border rounded mb-2 px-3 py-2 flex flex-col w-full cursor-pointer bg-white hover:bg-gray-100" onClick={() => setTicketDetail(t)}>
+            <div className="flex items-center justify-between">
+              <span className="font-semibold">{t.magasin}</span>
+              <span className="text-xs text-gray-600">{t.date}</span>
+            </div>
+            <div className="flex items-center justify-between text-sm mt-1">
+              <span>Total : {getTotal(t).toFixed(2)} €</span>
+              <span>{t.produits.length} articles</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

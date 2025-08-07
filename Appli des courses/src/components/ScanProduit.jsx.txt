@@ -1,0 +1,121 @@
+import React, { useState } from "react";
+
+// Pour la démo, l'appel à Open Food Facts est simulé : on ne fait qu'un fetch sur l'API publique (en vrai projet, il faudra gérer les erreurs/réponses vides)
+async function fetchOpenFoodFacts(code) {
+  const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${code}.json`);
+  if (!res.ok) return null;
+  const data = await res.json();
+  if (data.status !== 1) return null;
+  return {
+    nom: data.product.product_name || "",
+    categorie: data.product.categories_tags?.[0] || "",
+  };
+}
+
+export default function ScanProduit() {
+  const [codeBarres, setCodeBarres] = useState("");
+  const [resultat, setResultat] = useState(null);
+  const [emplacement, setEmplacement] = useState("Placard");
+  const [saisieManuelle, setSaisieManuelle] = useState(false);
+  const [nomManuel, setNomManuel] = useState("");
+  const [rechercheEnCours, setRechercheEnCours] = useState(false);
+
+  async function handleScan() {
+    setRechercheEnCours(true);
+    const produit = await fetchOpenFoodFacts(codeBarres);
+    setResultat(produit || { nom: "", categorie: "" });
+    setRechercheEnCours(false);
+  }
+
+  function validerProduit() {
+    // Ici, il faudrait enregistrer le produit dans le stock (à connecter à l'inventaire global)
+    alert(
+      `Ajouté au stock : ${resultat?.nom || nomManuel} (${emplacement})`
+    );
+    setCodeBarres("");
+    setResultat(null);
+    setSaisieManuelle(false);
+    setNomManuel("");
+  }
+
+  return (
+    <div className="w-full max-w-md mx-auto">
+      <h2 className="text-lg font-bold mb-3">Scan de produit</h2>
+
+      <div className="mb-3">
+        <button
+          className="bg-violet-100 text-violet-700 px-3 py-1 rounded mr-2"
+          onClick={() => setSaisieManuelle(false)}
+        >
+          Scanner un code-barres
+        </button>
+        <button
+          className="bg-violet-100 text-violet-700 px-3 py-1 rounded"
+          onClick={() => setSaisieManuelle(true)}
+        >
+          Entrer manuellement
+        </button>
+      </div>
+
+      {/* Scan code-barres */}
+      {!saisieManuelle && (
+        <div className="flex flex-col gap-2 mb-4">
+          <input
+            className="border p-1 rounded"
+            placeholder="Code-barres (ex: 3274080005003)"
+            value={codeBarres}
+            onChange={e => setCodeBarres(e.target.value)}
+          />
+          <button
+            className="px-3 py-1 rounded bg-violet-500 text-white font-semibold"
+            disabled={!codeBarres}
+            onClick={handleScan}
+          >
+            {rechercheEnCours ? "Recherche..." : "Rechercher"}
+          </button>
+        </div>
+      )}
+
+      {/* Saisie manuelle */}
+      {saisieManuelle && (
+        <div className="flex flex-col gap-2 mb-4">
+          <input
+            className="border p-1 rounded"
+            placeholder="Nom du produit"
+            value={nomManuel}
+            onChange={e => setNomManuel(e.target.value)}
+          />
+        </div>
+      )}
+
+      {/* Résultat ou validation */}
+      {(resultat || saisieManuelle) && (
+        <div className="border rounded p-3 bg-white mb-4">
+          <div className="mb-2">
+            <span className="font-semibold">Produit : </span>
+            {resultat?.nom || nomManuel || <span className="text-gray-400">Non trouvé</span>}
+          </div>
+          <div className="mb-2">
+            <span className="font-semibold">Emplacement : </span>
+            <select
+              className="border rounded p-1"
+              value={emplacement}
+              onChange={e => setEmplacement(e.target.value)}
+            >
+              <option>Placard</option>
+              <option>Frigo</option>
+              <option>Congélateur</option>
+            </select>
+          </div>
+          <button
+            className="mt-2 px-3 py-1 rounded bg-violet-500 text-white font-semibold"
+            onClick={validerProduit}
+            disabled={!resultat?.nom && !nomManuel}
+          >
+            Valider l’ajout
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

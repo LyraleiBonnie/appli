@@ -1,0 +1,183 @@
+import React, { useState } from "react";
+
+// Structure d'une recette : { nom, type: "Sucré" | "Salé", ingredients: [{ nom, quantite }] }
+export default function Recettes() {
+  const [recettes, setRecettes] = useState([]);
+  const [filtre, setFiltre] = useState("Toutes");
+  const [recherche, setRecherche] = useState("");
+  const [ajoutOuvert, setAjoutOuvert] = useState(false);
+
+  // Champs du formulaire d'ajout
+  const [nomRecette, setNomRecette] = useState("");
+  const [typeRecette, setTypeRecette] = useState("Salé");
+  const [ingredients, setIngredients] = useState([{ nom: "", quantite: "" }]);
+
+  // Ajout d'une nouvelle recette
+  function ajouterRecette() {
+    if (!nomRecette.trim() || ingredients.some(i => !i.nom.trim())) return;
+    setRecettes([
+      ...recettes,
+      { nom: nomRecette.trim(), type: typeRecette, ingredients: ingredients.map(i => ({ ...i })) }
+    ]);
+    setNomRecette("");
+    setTypeRecette("Salé");
+    setIngredients([{ nom: "", quantite: "" }]);
+    setAjoutOuvert(false);
+  }
+
+  function supprimerRecette(idx) {
+    setRecettes(recettes.filter((_, i) => i !== idx));
+  }
+
+  function ajouterIngredient() {
+    setIngredients([...ingredients, { nom: "", quantite: "" }]);
+  }
+
+  function modifierIngredient(idx, champ, valeur) {
+    setIngredients(ingredients.map((ing, i) =>
+      i === idx ? { ...ing, [champ]: valeur } : ing
+    ));
+  }
+
+  function supprimerIngredient(idx) {
+    setIngredients(ingredients.filter((_, i) => i !== idx));
+  }
+
+  // Recettes filtrées selon le type/recherche
+  function getRecettesFiltrees() {
+    return recettes.filter(r =>
+      (filtre === "Toutes" || r.type === filtre) &&
+      r.nom.toLowerCase().includes(recherche.toLowerCase())
+    );
+  }
+
+  return (
+    <div className="w-full">
+      <h2 className="text-lg font-bold mb-3">Recettes</h2>
+      <div className="flex gap-2 mb-3">
+        <select className="p-1 border rounded" value={filtre} onChange={e => setFiltre(e.target.value)}>
+          <option>Toutes</option>
+          <option>Salé</option>
+          <option>Sucré</option>
+        </select>
+        <input
+          className="border p-1 rounded flex-1"
+          placeholder="Rechercher une recette"
+          value={recherche}
+          onChange={e => setRecherche(e.target.value)}
+        />
+        <button
+          className="ml-2 px-3 py-1 rounded bg-violet-500 text-white font-semibold"
+          onClick={() => setAjoutOuvert(true)}
+        >
+          + Ajouter une recette
+        </button>
+      </div>
+
+      {/* Liste des recettes */}
+      <div>
+        {getRecettesFiltrees().length === 0 && (
+          <div className="text-gray-500 italic mb-4">Aucune recette trouvée</div>
+        )}
+        {getRecettesFiltrees().map((rec, i) => (
+          <div
+            key={i}
+            className="border p-2 mb-2 rounded bg-white shadow-sm"
+          >
+            <div className="flex items-center justify-between mb-1">
+              <span className="font-semibold">{rec.nom} <span className="text-xs text-gray-500">({rec.type})</span></span>
+              <button
+                onClick={() => supprimerRecette(i)}
+                className="text-red-500 text-xs px-2 py-1 hover:underline"
+                title="Supprimer la recette"
+              >
+                Supprimer
+              </button>
+            </div>
+            <div className="text-xs text-gray-600 mb-1">
+              Ingrédients :
+            </div>
+            <ul className="text-sm mb-2">
+              {rec.ingredients.map((ing, j) => (
+                <li key={j} className="ml-2 list-disc">
+                  <span className="cursor-pointer text-violet-700 hover:underline">{ing.nom}</span>
+                  {ing.quantite && <span> – {ing.quantite}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      {/* Formulaire d'ajout */}
+      {ajoutOuvert && (
+        <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-40">
+          <div className="bg-white p-4 rounded shadow-lg w-96 relative">
+            <button
+              onClick={() => setAjoutOuvert(false)}
+              className="absolute top-2 right-3 text-gray-400 text-lg"
+            >
+              ×
+            </button>
+            <h3 className="font-bold mb-3">Ajouter une recette</h3>
+            <div className="flex flex-col gap-2">
+              <input
+                className="border rounded p-1"
+                placeholder="Nom de la recette"
+                value={nomRecette}
+                onChange={e => setNomRecette(e.target.value)}
+                autoFocus
+              />
+              <select
+                className="border rounded p-1"
+                value={typeRecette}
+                onChange={e => setTypeRecette(e.target.value)}
+              >
+                <option>Salé</option>
+                <option>Sucré</option>
+              </select>
+              <div>
+                <span className="font-semibold text-xs">Ingrédients :</span>
+                {ingredients.map((ing, idx) => (
+                  <div key={idx} className="flex gap-2 mt-1">
+                    <input
+                      className="border rounded p-1 flex-1"
+                      placeholder="Nom"
+                      value={ing.nom}
+                      onChange={e => modifierIngredient(idx, "nom", e.target.value)}
+                    />
+                    <input
+                      className="border rounded p-1 w-20"
+                      placeholder="Qté"
+                      value={ing.quantite}
+                      onChange={e => modifierIngredient(idx, "quantite", e.target.value)}
+                    />
+                    <button
+                      onClick={() => supprimerIngredient(idx)}
+                      className="text-red-500 text-xs px-2"
+                      title="Supprimer ingrédient"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                <button
+                  onClick={ajouterIngredient}
+                  className="mt-1 px-2 py-1 rounded bg-violet-100 text-violet-800 text-xs"
+                >
+                  + Ajouter un ingrédient
+                </button>
+              </div>
+              <button
+                className="mt-2 px-3 py-1 rounded bg-violet-500 text-white font-semibold"
+                onClick={ajouterRecette}
+              >
+                Enregistrer la recette
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

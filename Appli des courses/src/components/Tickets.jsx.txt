@@ -1,0 +1,154 @@
+import React, { useState } from "react";
+
+// Pour cette démo, on ne gère que l'import manuel ou la saisie d'un ticket
+export default function Tickets() {
+  const [tickets, setTickets] = useState([]);
+  const [ajoutOuvert, setAjoutOuvert] = useState(false);
+
+  // Champs d'ajout
+  const [date, setDate] = useState("");
+  const [magasin, setMagasin] = useState("");
+  const [produits, setProduits] = useState([{ nom: "", quantite: 1, prix: "" }]);
+
+  function ajouterTicket() {
+    if (!date || !magasin || produits.some(p => !p.nom.trim() || !p.prix)) return;
+    setTickets([
+      ...tickets,
+      {
+        id: Date.now(),
+        date,
+        magasin,
+        produits: produits.map(p => ({ ...p }))
+      }
+    ]);
+    setDate("");
+    setMagasin("");
+    setProduits([{ nom: "", quantite: 1, prix: "" }]);
+    setAjoutOuvert(false);
+  }
+
+  function ajouterProduit() {
+    setProduits([...produits, { nom: "", quantite: 1, prix: "" }]);
+  }
+  function modifierProduit(idx, champ, valeur) {
+    setProduits(produits.map((p, i) =>
+      i === idx ? { ...p, [champ]: valeur } : p
+    ));
+  }
+  function supprimerProduit(idx) {
+    setProduits(produits.filter((_, i) => i !== idx));
+  }
+
+  return (
+    <div className="w-full">
+      <h2 className="text-lg font-bold mb-3">Tickets de caisse</h2>
+      <button
+        className="mb-3 px-3 py-1 rounded bg-violet-500 text-white font-semibold"
+        onClick={() => setAjoutOuvert(true)}
+      >
+        + Ajouter un ticket
+      </button>
+
+      <div>
+        {tickets.length === 0 && (
+          <div className="text-gray-500 italic mb-4">Aucun ticket enregistré</div>
+        )}
+        {tickets.map((t, idx) => (
+          <div key={t.id} className="border p-2 mb-2 rounded bg-white shadow-sm">
+            <div className="font-semibold">{t.magasin}</div>
+            <div className="text-xs text-gray-500">{t.date}</div>
+            <div className="text-sm mt-1">
+              {t.produits.map((p, i) => (
+                <div key={i}>
+                  {p.nom} x{p.quantite} – {(p.prix * p.quantite).toFixed(2)} €
+                </div>
+              ))}
+            </div>
+            <div className="font-bold mt-2">
+              Total : {t.produits.reduce((acc, p) => acc + p.prix * p.quantite, 0).toFixed(2)} €
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Modal d'ajout de ticket */}
+      {ajoutOuvert && (
+        <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-40">
+          <div className="bg-white p-4 rounded shadow-lg w-96 relative">
+            <button
+              onClick={() => setAjoutOuvert(false)}
+              className="absolute top-2 right-3 text-gray-400 text-lg"
+            >
+              ×
+            </button>
+            <h3 className="font-bold mb-3">Ajouter un ticket</h3>
+            <div className="flex flex-col gap-2">
+              <input
+                className="border rounded p-1"
+                placeholder="Date"
+                type="date"
+                value={date}
+                onChange={e => setDate(e.target.value)}
+              />
+              <input
+                className="border rounded p-1"
+                placeholder="Magasin"
+                value={magasin}
+                onChange={e => setMagasin(e.target.value)}
+              />
+              <div>
+                <span className="font-semibold text-xs">Produits achetés :</span>
+                {produits.map((prod, idx) => (
+                  <div key={idx} className="flex gap-2 mt-1 items-center">
+                    <input
+                      className="border rounded p-1 flex-1"
+                      placeholder="Nom"
+                      value={prod.nom}
+                      onChange={e => modifierProduit(idx, "nom", e.target.value)}
+                    />
+                    <input
+                      className="border rounded p-1 w-16"
+                      type="number"
+                      min={1}
+                      placeholder="Qté"
+                      value={prod.quantite}
+                      onChange={e => modifierProduit(idx, "quantite", e.target.value)}
+                    />
+                    <input
+                      className="border rounded p-1 w-16"
+                      type="number"
+                      step="0.01"
+                      min={0}
+                      placeholder="Prix"
+                      value={prod.prix}
+                      onChange={e => modifierProduit(idx, "prix", e.target.value)}
+                    />
+                    <button
+                      onClick={() => supprimerProduit(idx)}
+                      className="text-red-500 text-xs px-2"
+                      title="Supprimer produit"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+                <button
+                  onClick={ajouterProduit}
+                  className="mt-1 px-2 py-1 rounded bg-violet-100 text-violet-800 text-xs"
+                >
+                  + Produit
+                </button>
+              </div>
+              <button
+                className="mt-2 px-3 py-1 rounded bg-violet-500 text-white font-semibold"
+                onClick={ajouterTicket}
+              >
+                Enregistrer le ticket
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

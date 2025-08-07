@@ -1,0 +1,95 @@
+import React, { useState } from "react";
+import Accueil from "./components/Accueil";
+import Inventaire from "./components/Inventaire";
+import ListeCourses from "./components/ListeCourses";
+import Recettes from "./components/Recettes";
+import ScanProduit from "./components/ScanProduit";
+import Tickets from "./components/Tickets";
+import Historique from "./components/Historique";
+import NotesChat from "./components/NotesChat";
+
+// Liste des onglets disponibles
+const onglets = [
+  { id: "accueil", label: "Accueil" },
+  { id: "inventaire", label: "Inventaire" },
+  { id: "liste", label: "Liste de courses" },
+  { id: "recettes", label: "Recettes" },
+  { id: "scan", label: "Scan" },
+  { id: "tickets", label: "Tickets" },
+  { id: "historique", label: "Historique" }
+];
+
+export default function App() {
+  const [onglet, setOnglet] = useState("accueil");
+  const [notesOuvert, setNotesOuvert] = useState(false);
+
+  // Gestion du rendu principal selon l'onglet sélectionné
+  function renderOnglet() {
+    switch (onglet) {
+      case "inventaire":
+        return <Inventaire />;
+      case "liste":
+        return <ListeCourses />;
+      case "recettes":
+        return <Recettes />;
+      case "scan":
+        return <ScanProduit />;
+      case "tickets":
+        return <Tickets />;
+      case "historique":
+        return <Historique />;
+      default:
+        return <Accueil />;
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-start bg-[#f8fafc]">
+      <h1 className="text-2xl font-bold my-6">L’appli des courses</h1>
+
+      {/* Barre de navigation */}
+      <div className="flex gap-2 mb-4">
+        {onglets.map(o => (
+          <button
+            key={o.id}
+            onClick={() => setOnglet(o.id)}
+            className={`px-3 py-2 rounded-lg text-sm font-semibold shadow transition ${
+              onglet === o.id
+                ? "bg-violet-500 text-white"
+                : "bg-white hover:bg-gray-100"
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+        {/* Bouton Notes/Chat */}
+        <button
+          onClick={() => setNotesOuvert(!notesOuvert)}
+          className={`ml-2 px-3 py-2 rounded-lg text-sm font-semibold shadow ${
+            notesOuvert ? "bg-violet-600 text-white" : "bg-violet-100 text-violet-900"
+          }`}
+        >
+          💬 Notes
+        </button>
+      </div>
+
+      {/* Module principal */}
+      <div className="w-full max-w-lg">
+        {renderOnglet()}
+      </div>
+
+      {/* Notes/Chat en surimpression si ouvert */}
+      {notesOuvert && (
+        <div className="fixed bottom-4 right-4 z-50 shadow-xl rounded-lg bg-white w-80 p-2 border-2 border-violet-400">
+          <NotesChat />
+          <button
+            onClick={() => setNotesOuvert(false)}
+            className="absolute top-2 right-3 text-sm text-violet-700 hover:text-violet-900"
+          >
+            ❌
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

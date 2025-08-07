@@ -1,0 +1,17 @@
+import React from "react";
+
+export default function Accueil() {
+  return (
+    <div className="flex flex-col items-center justify-center mt-8">
+      <h2 className="text-xl font-bold mb-4">Bienvenue dans l’appli des courses !</h2>
+      <ul className="text-base space-y-2 mb-5">
+        <li>🛒 Gère ton inventaire, tes listes et tes recettes</li>
+        <li>📷 Scanne tes produits et tickets de caisse</li>
+        <li>🤝 Partage l’app avec ton couple ou ta famille</li>
+        <li>💬 Laisse des notes pour t’organiser à deux</li>
+        <li>📊 Suivi des courses et dépenses du mois</li>
+      </ul>
+      <span className="italic text-gray-500">Choisis un onglet pour commencer</span>
+    </div>
+  );
+}

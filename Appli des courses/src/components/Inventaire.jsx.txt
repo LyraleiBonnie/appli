@@ -1,0 +1,137 @@
+import React, { useState } from "react";
+
+// Structure d'un produit : { nom, quantite, categorie, dernierPrix, derniereDate }
+const CATEGORIES = ["Placard", "Frigo", "Congélateur"];
+
+export default function Inventaire() {
+  // Stock initial vide
+  const [stock, setStock] = useState([]);
+  const [filtre, setFiltre] = useState("Tout");
+  const [recherche, setRecherche] = useState("");
+  const [ajoutOuvert, setAjoutOuvert] = useState(false);
+
+  // Champs pour ajouter un nouveau produit
+  const [newNom, setNewNom] = useState("");
+  const [newQuantite, setNewQuantite] = useState(1);
+  const [newCategorie, setNewCategorie] = useState("Placard");
+
+  function filtrerStock() {
+    let result = stock;
+    if (filtre !== "Tout") result = result.filter(p => p.categorie === filtre);
+    if (recherche) result = result.filter(p => p.nom.toLowerCase().includes(recherche.toLowerCase()));
+    return result;
+  }
+
+  function ajouterProduit() {
+    if (!newNom.trim()) return;
+    setStock([
+      ...stock,
+      {
+        nom: newNom.trim(),
+        quantite: Number(newQuantite),
+        categorie: newCategorie,
+        dernierPrix: null,
+        derniereDate: null,
+      }
+    ]);
+    setNewNom("");
+    setNewQuantite(1);
+    setNewCategorie("Placard");
+    setAjoutOuvert(false);
+  }
+
+  function supprimerProduit(idx) {
+    setStock(stock.filter((_, i) => i !== idx));
+  }
+
+  return (
+    <div className="w-full">
+      <h2 className="text-lg font-bold mb-3">Inventaire</h2>
+      <div className="flex gap-2 mb-3">
+        <select className="p-1 border rounded" value={filtre} onChange={e => setFiltre(e.target.value)}>
+          <option value="Tout">Voir tout</option>
+          {CATEGORIES.map(c => <option key={c}>{c}</option>)}
+        </select>
+        <input
+          className="border p-1 rounded flex-1"
+          placeholder="Rechercher un produit"
+          value={recherche}
+          onChange={e => setRecherche(e.target.value)}
+        />
+        <button
+          className="ml-2 px-3 py-1 rounded bg-violet-500 text-white font-semibold"
+          onClick={() => setAjoutOuvert(true)}
+        >
+          + Ajouter
+        </button>
+      </div>
+
+      {/* Liste de produits filtrée */}
+      <div>
+        {filtrerStock().length === 0 && <div className="text-gray-500 italic mb-4">Aucun produit</div>}
+        {filtrerStock().map((p, i) => (
+          <div
+            key={i}
+            className="border p-2 mb-2 rounded flex items-center gap-2 bg-white shadow-sm"
+          >
+            <span className="font-semibold">{p.nom}</span>
+            <span className="ml-2 text-xs">{p.categorie}</span>
+            <span className="ml-auto text-xs">Quantité : {p.quantite}</span>
+            <button
+              onClick={() => supprimerProduit(i)}
+              className="text-red-500 text-xs px-2 py-1 hover:underline"
+              title="Supprimer"
+            >
+              Supprimer
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* Formulaire d'ajout de produit */}
+      {ajoutOuvert && (
+        <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-40">
+          <div className="bg-white p-4 rounded shadow-lg w-80 relative">
+            <button
+              onClick={() => setAjoutOuvert(false)}
+              className="absolute top-2 right-3 text-gray-400 text-lg"
+            >
+              ×
+            </button>
+            <h3 className="font-bold mb-3">Ajouter un produit</h3>
+            <div className="flex flex-col gap-2">
+              <input
+                className="border rounded p-1"
+                placeholder="Nom du produit"
+                value={newNom}
+                onChange={e => setNewNom(e.target.value)}
+                autoFocus
+              />
+              <input
+                className="border rounded p-1"
+                placeholder="Quantité"
+                type="number"
+                min={1}
+                value={newQuantite}
+                onChange={e => setNewQuantite(e.target.value)}
+              />
+              <select
+                className="border rounded p-1"
+                value={newCategorie}
+                onChange={e => setNewCategorie(e.target.value)}
+              >
+                {CATEGORIES.map(c => <option key={c}>{c}</option>)}
+              </select>
+              <button
+                className="mt-2 px-3 py-1 rounded bg-violet-500 text-white font-semibold"
+                onClick={ajouterProduit}
+              >
+                Ajouter au stock
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
